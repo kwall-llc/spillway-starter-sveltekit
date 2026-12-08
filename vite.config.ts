@@ -1,7 +1,7 @@
 import nodeAdapter from '@sveltejs/adapter-node';
 import staticAdapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { createClient, localizedPath, siteLocales } from '@spillway-cms/client';
+import { createClient, isStaticRoute, localizedPath, siteLocales } from '@spillway-cms/client';
 import { defineConfig } from 'vite';
 import { BASE_PATH, LOCK_HEADERS, SPILLWAY_URL, STATIC } from './src/lib/server/output.ts';
 
@@ -62,5 +62,6 @@ async function staticEntries(): Promise<`/${string}`[]> {
   }
   const redirects = await client.redirects().catch(() => []);
   const all = new Set([...paths, ...redirects.map((r) => r.from), ...searches]);
-  return [...[...all].filter((p): p is `/${string}` => p.startsWith('/') && !p.includes('?')), '/sitemap.xml', '/robots.txt', NOT_FOUND_ROUTE];
+  // Only plain page paths: never `..`, a backslash or a control character, nor the framework's or Spillway's own folders.
+  return [...[...all].filter((p): p is `/${string}` => isStaticRoute(p)), '/sitemap.xml', '/robots.txt', NOT_FOUND_ROUTE];
 }
