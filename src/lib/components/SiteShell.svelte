@@ -9,18 +9,11 @@
   import type { Snippet } from 'svelte';
   import type { Shell } from '../view';
   import SpillwayMenu from './SpillwayMenu.svelte';
-  import { frameMenuDisclosures } from '@spillway-cms/client';
 
   import { page } from '$app/state';
 
   let { shell, children }: { shell: Shell; children: Snippet } = $props();
-  // The main menu's sub-menus close on Escape and a click outside, one open at a time (they work without this too).
-  let mainNav: HTMLElement | undefined = $state();
-  $effect(() => {
-    if (!mainNav) return;
-    const stop = frameMenuDisclosures(mainNav);
-    return stop;
-  });
+
 </script>
 
 <a class="skip-link" href="#main">Skip to content</a>
@@ -41,7 +34,7 @@
 {/if}
 <header class="site-header" data-layout={shell.layout.header}>
   <a class="site-name" href={shell.home}>{shell.siteName}</a>
-  <nav bind:this={mainNav} class="site-nav" aria-label="Main"><SpillwayMenu items={shell.main} disclosure /></nav>
+  <nav class="site-nav" aria-label="Main"><SpillwayMenu items={shell.main} disclosure /></nav>
   {#if shell.languages.length}
     <nav class="language-switcher" aria-label="Language">
       <ul>
