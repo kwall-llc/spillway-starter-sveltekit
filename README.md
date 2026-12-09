@@ -26,11 +26,12 @@ A SvelteKit front end on a [Spillway CMS](https://spillwaycms.com) site, made wi
 | `src/lib/server/spillway.ts` | The server-side client and `resolveView`: what a request shows (a Spillway page, the search page or a 404) with its head and the shell around it. Canonical links on `SITE_URL`; redirects; the signed preview cookie |
 | `src/lib/server/cache.ts` | The in-memory cache, tagged with Spillway's cache tags and the path; `SPILLWAY_CACHE_SECONDS` bounds it |
 | `src/routes/[...path]/` | Every path: `+page.server.ts` loads the view, `+page.svelte` writes the head (title, description, canonical, hreflang, Open Graph, JSON-LD, Spillway's CSS) and the page, the search page or the 404 |
-| `src/lib/components/` | `SiteShell.svelte` (the site name, the `main` and `footer` menus, the language switcher, the preview bar), `SpillwayMenu.svelte`, `SearchPage.svelte` |
+| `src/lib/components/` | `SiteShell.svelte` (the site name, the `main` and `footer` menus, the language switcher, the preview bar, and the header and footer layout from Brand → Header and footer), `SpillwayMenu.svelte`, `SearchPage.svelte` |
 | `src/hooks.server.ts` | Spillway's redirects (301 and 302) before any page; the page's language on `<html>`; the 404 status |
 | `src/routes/api/revalidate/+server.ts` | The webhook target: verifies `X-Spillway-Signature` and purges the paths and tags the event touched (`affectedByWebhook`) |
 | `src/routes/api/preview/+server.ts`, `exit/+server.ts` | Starts a preview from a release share link or `?preview=1&secret=`, and ends it |
 | `src/routes/api/search/suggest/+server.ts`, `static/spillway-suggest.js` | Search suggestions while visitors type |
+| `static/spillway-menus.js` | The main menu's sub-menus close on Escape and a click outside, one open at a time (they open without it) |
 | `static/spillway-search.js` | Static output only: the search results read in the browser |
 | `src/routes/sitemap.xml/`, `robots.txt/` | `/sitemap.xml` from the published paths, `/robots.txt` |
 | `scripts/brand.mjs` | Writes the brand stylesheet (`src/lib/spillway-brand.css`) with `@spillway-cms/brand`; runs before every build |
