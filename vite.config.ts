@@ -55,7 +55,7 @@ async function staticEntries(): Promise<`/${string}`[]> {
     if (res.status === 401) throw new Error(`it answered 401: the site is locked (Site settings → Site lock)${LOCK_HEADERS ? ' and the lock pass was refused' : '; a static build of a locked site needs a lock pass in SPILLWAY_LOCK_PASS'}`);
     if (!res.ok) throw new Error(`it answered ${res.status}`);
     const site = await client.site();
-    paths = (await client.paths()).map((p) => p.path);
+    paths = (await client.paths({ hidden: true })).map((p) => p.path);
     searches = siteLocales(site).map((locale) => localizedPath(site, locale, '/search'));
   } catch (err) {
     throw new Error(`Static output: the build reads every page from Spillway, and ${SPILLWAY_URL} could not be read (${err instanceof Error ? err.message : String(err)}). Check SPILLWAY_URL.`);

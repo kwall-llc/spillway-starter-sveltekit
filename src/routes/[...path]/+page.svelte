@@ -40,6 +40,8 @@
   {/if}
   {@html styles}
   {@html jsonLd}
+  <!-- The main menu's sub-menus close on Escape and a click outside, one open at a time (static/spillway-menus.js). -->
+  <script src={`${view.shell.static?.basePath ?? ''}/spillway-menus.js`} defer></script>
   {#if view.shell.suggestions}
     <!-- Search suggestions; with static output they are read in the browser from Spillway's public suggest endpoint. -->
     {#if view.shell.static}

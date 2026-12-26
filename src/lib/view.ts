@@ -2,7 +2,7 @@
  * What the server answers for a request (src/lib/server/spillway.ts, `resolveView`) and the Svelte pages lay out. Types
  * only, so the components can import them.
  */
-import type { LanguageLink, PublicMenuItem } from '@spillway-cms/client';
+import type { FrameLayout, LanguageLink, PublicMenuItem } from '@spillway-cms/client';
 
 export interface HeadData {
   title: string;
@@ -25,6 +25,10 @@ export interface Shell {
   lang: string;
   main: PublicMenuItem[];
   footer: PublicMenuItem[];
+  /** Brand → Header and footer → Layout (site.frame, frameLayout): the layout keys, the header's button and the footer's band, links ready. */
+  layout: FrameLayout;
+  /** The top bar's links (the utility menu) for the Top bar and main bar layout; empty otherwise. */
+  topBar: PublicMenuItem[];
   /** One link per site locale; empty for a site with one locale. */
   languages: LanguageLink[];
   /** The published brand's stylesheet when it is newer than the one the last build wrote (use that one), else null. */
