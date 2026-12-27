@@ -16,8 +16,8 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "@spillway-cms/brand": "^0.1.107",
-    "@spillway-cms/client": "^0.1.107"
+    "@spillway-cms/brand": "^0.1.108",
+    "@spillway-cms/client": "^0.1.108"
   },
   "devDependencies": {
     "@sveltejs/adapter-node": "^6.0.5",
