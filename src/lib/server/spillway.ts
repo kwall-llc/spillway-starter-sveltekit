@@ -7,6 +7,8 @@
 import {
   SpillwayError,
   createClient,
+  footerMenuItems,
+  frameLayout,
   languageLinks,
   localizedPath,
   previewFromRequest,
@@ -104,12 +106,14 @@ async function loadShellParts(locale: string, preview: PreviewState | null) {
   const c = spillway.withPreview(preview);
   const read = <T>(key: string, load: () => Promise<T>): Promise<T | null> =>
     (preview ? load() : cached(key, async () => ({ value: await load(), tags: [SHELL_TAG] }))).catch(() => null);
-  const [brand, main, footer] = await Promise.all([
+  const [brand, main, footer, utility] = await Promise.all([
     read('brand', () => c.brand()),
     read(`menu:main:${locale}`, () => c.menu('main', { locale })),
     read(`menu:footer:${locale}`, () => c.menu('footer', { locale })),
+    // The top bar's links, for the Top bar and main bar layout (a site without the menu gets null).
+    read(`menu:utility:${locale}`, () => c.menu('utility', { locale })),
   ]);
-  return { brand, main: main?.items ?? [], footer: footer?.items ?? [] };
+  return { brand, main: main?.items ?? [], footer: footer?.items ?? [], utility: utility?.items ?? [] };
 }
 
 /** A URL on the Spillway site rewritten onto this front end (canonical links and alternates name Spillway's pages). */
@@ -160,13 +164,18 @@ export async function resolveView(path: string, query: Record<string, string>, r
   const locale = page?.locale ?? local.locale;
   const parts = await loadShellParts(locale, preview);
   const siteName = site?.name ?? page?.site.name ?? 'Spillway site';
+  // The layouts, with the button links placed like menu links (the base path with static output).
+  const frame = frameLayout(site ?? page?.site);
+  const layout = { ...frame, cta: frame.cta && { ...frame.cta, href: href(frame.cta.href) }, band: frame.band && { ...frame.band, cta: { ...frame.band.cta, href: href(frame.band.cta.href) } } };
   const searchPath = site ? localizedPath(site, locale, '/search') : '/search';
   const shell: Shell = {
     siteName,
     footerNote: site?.footerNote?.split('\n').filter(Boolean) ?? [],
     lang: locale,
     main: menuLinks(page?.menus.main ?? parts.main),
-    footer: menuLinks(page?.menus.footer ?? parts.footer),
+    footer: menuLinks(footerMenuItems(page?.menus.footer ?? parts.footer, layout)),
+    layout,
+    topBar: layout.header === 'top-bar' ? menuLinks((page?.menus.utility ?? parts.utility).filter((i) => i.href)) : [],
     languages: [],
     brandCss: parts.brand && parts.brand.version !== builtBrand.version ? parts.brand.css : null,
     suggestions: site?.searchSuggestions ?? true,
@@ -246,13 +255,23 @@ export function normalizePath(raw: string): string {
   return p;
 }
 
+/** The redirect from `path` in a list of Spillway's. */
+function matchRedirect(list: PublicRedirect[], path: string): PublicRedirect | undefined {
+  const want = normalizePath(path);
+  return list.find((r) => normalizePath(r.from) === want);
+}
+
 /** The redirect from `path` in Spillway's list (Marketing → Redirects), if there is one. */
 export async function redirectFor(path: string): Promise<PublicRedirect | undefined> {
-  try {
-    const list = await cached('redirects', async () => ({ value: await spillway.redirects(), tags: [SHELL_TAG, 'redirects'] }));
-    const want = normalizePath(path);
-    return list.find((r) => normalizePath(r.from) === want);
-  } catch {
-    return undefined; // an older Spillway without the list, or Spillway is down: serve the page
-  }
+  // An older Spillway without the list, or Spillway is down: serve the page.
+  const shared = await cached('redirects', async () => ({ value: await spillway.redirects(), tags: [SHELL_TAG, 'redirects'] })).catch(() => []);
+  return matchRedirect(shared, path);
+}
+
+/**
+ * The redirect from `path` for a signed-in member, who is also told of the redirects into and out of members-only sections:
+ * read with their own access token and never cached. Asked only when there is no page at `path`, and no redirect in the shared list.
+ */
+export async function redirectForMember(member: MemberSession, path: string): Promise<PublicRedirect | undefined> {
+  return matchRedirect(await memberClient(spillway, member).redirects().catch(() => []), path);
 }

@@ -2,7 +2,9 @@
   /**
    * The shell around every page: the site name, the main and footer menus, the language switcher, the preview bar and, with
    * members set up (README.md, Members), Sign in or the member's name and Sign out. With static output, Sign in and Account
-   * go to the Spillway site's own account pages, when the site has accounts on.
+   * go to the Spillway site's own account pages, when the site has accounts on. Brand → Header and footer → Layout
+   * (site.frame) arranges them: data-layout on the header and the footer, the top bar of utility links, the header's button
+   * and the footer's call-to-action band (docs: theming.md, Layouts).
    */
   import type { Snippet } from 'svelte';
   import type { Shell } from '../view';
@@ -11,6 +13,7 @@
   import { page } from '$app/state';
 
   let { shell, children }: { shell: Shell; children: Snippet } = $props();
+
 </script>
 
 <a class="skip-link" href="#main">Skip to content</a>
@@ -20,9 +23,18 @@
     <a href="/api/preview/exit">Exit preview</a>
   </div>
 {/if}
-<header class="site-header">
+{#if shell.topBar.length}
+  <nav class="site-topbar" aria-label="Utility">
+    <ul>
+      {#each shell.topBar as i (`${i.href}:${i.label}`)}
+        <li><a href={i.href} target={i.newTab ? '_blank' : undefined} rel={i.newTab ? 'noopener' : undefined}>{i.label}</a></li>
+      {/each}
+    </ul>
+  </nav>
+{/if}
+<header class="site-header" data-layout={shell.layout.header}>
   <a class="site-name" href={shell.home}>{shell.siteName}</a>
-  <nav class="site-nav" aria-label="Main"><SpillwayMenu items={shell.main} /></nav>
+  <nav class="site-nav" aria-label="Main"><SpillwayMenu items={shell.main} disclosure /></nav>
   {#if shell.languages.length}
     <nav class="language-switcher" aria-label="Language">
       <ul>
@@ -47,9 +59,21 @@
       <a class="member-link" href={`/auth/login?returnTo=${encodeURIComponent(page.url.pathname + page.url.search)}`}>Sign in</a>
     {/if}
   {/if}
+  {#if shell.layout.cta}
+    <a class={`site-cta site-cta--${shell.layout.cta.style}`} href={shell.layout.cta.href} target={shell.layout.cta.newTab ? '_blank' : undefined} rel={shell.layout.cta.newTab ? 'noopener' : undefined}>{shell.layout.cta.label}</a>
+  {/if}
 </header>
 <main id="main">{@render children()}</main>
-<footer class="site-footer">
+<footer class="site-footer" data-layout={shell.layout.footer}>
+  {#if shell.layout.band}
+    <div class="site-band">
+      <div>
+        <h2 class="site-band__heading">{shell.layout.band.heading}</h2>
+        {#if shell.layout.band.text}<p>{shell.layout.band.text}</p>{/if}
+      </div>
+      <a class={`site-cta site-cta--${shell.layout.band.cta.style}`} href={shell.layout.band.cta.href} target={shell.layout.band.cta.newTab ? '_blank' : undefined} rel={shell.layout.band.cta.newTab ? 'noopener' : undefined}>{shell.layout.band.cta.label}</a>
+    </div>
+  {/if}
   <nav class="site-nav" aria-label="Footer"><SpillwayMenu items={shell.footer} /></nav>
   {#each shell.footerNote as line, i (i)}
     <p>{line}</p>
